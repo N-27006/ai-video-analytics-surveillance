@@ -1,3 +1,9 @@
+---
+title: AI Video Analytics Surveillance
+sdk: docker
+app_port: 7860
+---
+
 # AI-Based Video Analytics for Surveillance
 
 ## Setup

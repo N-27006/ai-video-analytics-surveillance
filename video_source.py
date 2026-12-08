@@ -87,9 +87,13 @@ class VideoSource:
 
             # Read failed.
             if self.source_type == "file":
-                # End of a recorded file -> stop cleanly.
-                logger.info("End of video file reached.")
-                return
+                logger.info("End of video file reached; restarting.")
+                if self.capture.set(cv2.CAP_PROP_POS_FRAMES, 0):
+                    ok, frame = self.capture.read()
+                    if ok:
+                        yield frame
+                        continue
+                raise VideoSourceError("Could not rewind and read the video file.")
 
             if not retry_on_failure:
                 logger.warning("Frame read failed and retry disabled. Stopping.")

@@ -4,6 +4,8 @@ Edit this file to change source, thresholds, and restricted zones
 without touching the pipeline code.
 """
 
+import os
+
 # ---------------------------------------------------------------------------
 # VIDEO SOURCE
 # ---------------------------------------------------------------------------
@@ -94,6 +96,8 @@ ALERT_COOLDOWN_SECONDS = 30.0
 # ---------------------------------------------------------------------------
 # FLASK APP
 # ---------------------------------------------------------------------------
-FLASK_HOST = "0.0.0.0"
-FLASK_PORT = 5000
-FLASK_DEBUG = True
+FLASK_HOST = os.getenv("FLASK_HOST", "127.0.0.1")
+FLASK_PORT = int(os.getenv("FLASK_PORT", "5000"))
+FLASK_DEBUG = os.getenv("FLASK_DEBUG", "False").strip().lower() in {
+    "1", "true", "yes", "on",
+}
