@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI-Based Video Analytics for Surveillance</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121821;
+    --border: #223042;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --red: #ff4d4f;
+    --orange: #ffa940;
+    --green: #52c41a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Roboto, sans-serif;
+  }
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header .badge {
+    background: var(--green);
+    color: #0b0f14;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    padding: 16px 24px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .video-panel img {
+    width: 100%;
+    border-radius: 8px;
+    background: #000;
+    display: block;
+  }
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    flex: 1;
+    background: #0b0f14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-box .value { font-size: 22px; font-weight: 700; }
+  .stat-box .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .alerts-panel h2 { margin-top: 0; font-size: 15px; }
+  .alert-item {
+    border-left: 4px solid var(--muted);
+    background: #0b0f14;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .alert-item.high { border-left-color: var(--red); }
+  .alert-item.medium { border-left-color: var(--orange); }
+  .alert-item.low { border-left-color: var(--muted); }
+  .alert-item .desc { font-size: 13px; }
+  .alert-item .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  #alerts-list { max-height: 560px; overflow-y: auto; }
+  .empty { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AI-Based Video Analytics for Surveillance</h1>
+  <span class="badge" id="status-badge">LIVE</span>
+</header>
+
+<div class="layout">
+  <div class="panel video-panel">
+    <img src="/video_feed" alt="Live analytics feed">
+    <div class="stats-row">
+      <div class="stat-box"><div class="value" id="stat-total">0</div><div class="label">Total Alerts</div></div>
+      <div class="stat-box"><div class="value" id="stat-high">0</div><div class="label">High Severity</div></div>
+      <div class="stat-box"><div class="value" id="stat-medium">0</div><div class="label">Medium Severity</div></div>
+      <div class="stat-box"><div class="value" id="stat-frames">0</div><div class="label">Frames Processed</div></div>
+    </div>
+  </div>
+
+  <div class="panel alerts-panel">
+    <h2>🚨 Recent Alerts</h2>
+    <div id="alerts-list"><p class="empty">No alerts yet.</p></div>
+  </div>
+</div>
+
+<script>
+async function refreshStats() {
+  try {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+    document.getElementById('stat-total').textContent = data.total_alerts ?? 0;
+    document.getElementById('stat-high').textContent = data.by_severity?.high ?? 0;
+    document.getElementById('stat-medium').textContent = data.by_severity?.medium ?? 0;
+    document.getElementById('stat-frames').textContent = data.pipeline?.frames_processed ?? 0;
+
+    const badge = document.getElementById('status-badge');
+    if (data.pipeline?.error) {
+      badge.textContent = 'ERROR';
+      badge.style.background = '#ff4d4f';
+    } else if (data.pipeline?.running) {
+      badge.textContent = 'LIVE';
+      badge.style.background = '#52c41a';
+    } else {
+      badge.textContent = 'STARTING...';
+      badge.style.background = '#ffa940';
+    }
+  } catch (e) { /* ignore transient errors */ }
+}
+
+async function refreshAlerts() {
+  try {
+    const res = await fetch('/api/alerts');
+    const alerts = await res.json();
+    const list = document.getElementById('alerts-list');
+
+    if (!alerts.length) {
+      list.innerHTML = '<p class="empty">No alerts yet.</p>';
+      return;
+    }
+
+    list.innerHTML = alerts.map(a => `
+      <div class="alert-item ${a.severity}">
+        <div class="desc">${a.description}</div>
+        <div class="meta">${a.timestamp_readable} · ${a.event_type}${a.zone_name ? ' · ' + a.zone_name : ''}</div>
+      </div>
+    `).join('');
+  } catch (e) { /* ignore transient errors */ }
+}
+
+setInterval(refreshStats, 1500);
+setInterval(refreshAlerts, 2000);
+refreshStats();
+refreshAlerts();
+</script>
+
+</body>
+</html>
