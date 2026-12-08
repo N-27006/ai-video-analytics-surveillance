@@ -9,6 +9,7 @@ Ultralytics' internal result objects.
 
 import logging
 
+import torch
 from ultralytics import YOLO
 
 import config
@@ -23,6 +24,7 @@ class Detector:
     """
 
     def __init__(self, model_path: str | None = None):
+        torch.set_num_threads(1)
         self.model = YOLO(model_path or config.YOLO_MODEL_PATH)
         self.class_names = self.model.names  # {id: name}
         logger.info("Loaded YOLO model with classes: %s", self.class_names)
@@ -38,6 +40,7 @@ class Detector:
             persist=True,
             tracker=config.TRACKER_CONFIG,
             conf=config.CONFIDENCE_THRESHOLD,
+            imgsz=320,
             verbose=False,
         )
 

@@ -40,8 +40,8 @@ class Alert:
 
 
 class AlertManager:
-    def __init__(self, max_in_memory: int = 200):
-        self.recent_alerts: deque[Alert] = deque(maxlen=max_in_memory)
+    def __init__(self, max_in_memory: int = 50):
+        self.recent_alerts: deque[Alert] = deque(maxlen=min(max_in_memory, 50))
         os.makedirs(config.SNAPSHOTS_DIR, exist_ok=True)
         os.makedirs(os.path.dirname(config.ALERTS_LOG_PATH) or ".", exist_ok=True)
 

@@ -20,7 +20,9 @@ Edit `config.py`:
 
 Also adjust `RESTRICTED_ZONES` polygon coordinates to match your footage.
 The default restricted zone is defined on a 1920x1080 reference frame and
-scaled to the 960-pixel-wide detection frame. Set `NIGHT_MODE_OVERRIDE` to
+scaled to the 640-pixel-wide detection frame. Detection runs every third
+frame, and the pipeline is capped at about 10 FPS. Override the detection width
+with the `DETECTION_FRAME_WIDTH` environment variable. Set `NIGHT_MODE_OVERRIDE` to
 `None` to use the system clock, `True` to force night, or `False` to force day.
 
 To find zone coordinates, open a 1920x1080 frame from your camera and use this

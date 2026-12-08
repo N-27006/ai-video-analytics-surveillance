@@ -137,8 +137,10 @@ def pipeline_loop():
     )
 
     behavior_analyzer = None
+    last_detections = []
     try:
-        for frame in source.frames():
+        for frame_index, frame in enumerate(source.frames()):
+            frame_started_at = time.monotonic()
             frame_height, frame_width = frame.shape[:2]
             resized_height = max(
                 1,
@@ -160,7 +162,11 @@ def pipeline_loop():
             else:
                 behavior_analyzer.zones = zones
 
-            detections = detector.track(resized_frame)
+            if frame_index % config.DETECT_EVERY_N_FRAMES == 0:
+                detections = detector.track(resized_frame)
+            else:
+                detections = last_detections
+            last_detections = detections
             events = behavior_analyzer.process(detections)
 
             for event in events:
@@ -175,6 +181,7 @@ def pipeline_loop():
                     _latest_frame = buffer.tobytes()
 
             _pipeline_status["frames_processed"] += 1
+            time.sleep(max(0.0, 0.1 - (time.monotonic() - frame_started_at)))
 
     except Exception:
         logger.exception("Pipeline crashed")

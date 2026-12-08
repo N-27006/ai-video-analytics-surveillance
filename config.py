@@ -24,7 +24,8 @@ VIDEO_FILE_PATH = "sample_videos/demo.mp4"
 RTSP_URL = "rtsp://username:password@camera-ip:554/stream1"
 
 # Detection runs on a resized frame to reduce inference time.
-DETECTION_FRAME_WIDTH = 960
+DETECTION_FRAME_WIDTH = int(os.getenv("DETECTION_FRAME_WIDTH", "640"))
+DETECT_EVERY_N_FRAMES = 3
 
 # ---------------------------------------------------------------------------
 # DETECTION MODEL
